@@ -71,7 +71,9 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
 .tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:4px 0 0}
 .tk{font:600 14px var(--font-body);border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tk small{font:500 12px var(--font-body);color:var(--muted)}
-.tk.pass{border-color:var(--good);background:var(--good-bg)} .tk.fail{border-color:var(--bad);background:var(--bad-bg)}
+.tk.pass{border-color:var(--good);background:var(--good-bg)} .tk.fail{border-color:var(--bad);background:var(--bad-bg)} .tk.mid{border-color:var(--warn);background:var(--warn-bg)}
+.verdict.mid{background:var(--warn-bg);color:var(--warn)}
+.pg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}.pg i{width:18px;height:18px;border-radius:5px;background:var(--line);display:block}.pg i.pass{background:var(--good)}.pg i.mid{background:var(--warn)}.pg i.fail{background:var(--bad)}
 .tk:hover{border-color:var(--accent)} .tk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .timer{font-variant-numeric:tabular-nums;font-weight:600}.timer.low{color:var(--bad)}
 .verdict{font:700 15px var(--font-head);padding:6px 12px;border-radius:99px;display:inline-block}
@@ -96,6 +98,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
     <h2>Excel — Анализ данных</h2>
     <div class="stats" id="hist"></div>
     <p class="note" id="tm" style="margin:8px 0 0"></p>
+    <div id="prog" style="margin-top:12px"></div>
     <h2 style="margin-top:18px">Пробный экзамен</h2>
     <p class="note" style="margin:4px 0 8px">Как настоящий тест в Деликатесте: 30 случайных вопросов из всего банка, 30 минут на всё. Ответ показывается сразу, итог — процент верных. Вопросы, на которые не успели, считаются ошибками. <span id="ex-stat"></span></p>
     <div class="btnrow" style="margin:0 0 6px"><button class="btn" id="b-exam">Начать экзамен</button></div>
@@ -648,7 +651,7 @@ try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.wron
 var tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}
 var AUTH={},API="";
 (function(){var sp=new URLSearchParams(location.search);API=(sp.get("api")||"").replace(/\/$/,"");if(sp.get("u")&&sp.get("t"))AUTH={u:sp.get("u"),t:sp.get("t")}})();
-function normStore(){store.wrong=store.wrong||{};store.runs=store.runs||[];store.acc=store.acc||{};store.tk=store.tk||{};store.ex=store.ex||{n:0,best:0};store.ts=store.ts||0;store.time=store.time||{}}
+function normStore(){store.wrong=store.wrong||{};store.runs=store.runs||[];store.acc=store.acc||{};store.tk=store.tk||{};store.ex=store.ex||{n:0,best:0};store.ts=store.ts||0;store.time=store.time||{};store.tb=store.tb||{}}
 function srv(path,extra){return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg?tg.initData:"",subject:"excel"},AUTH,extra||{}))}).then(function(r){return r.json()})}
 var pushT=null,syncState="";
 function setSync(s){syncState=s;var e=$("sync");if(e)e.textContent=s}
@@ -702,19 +705,24 @@ var TICKETS=(function(){var p=seeded(Q.length),t=[];for(var k=0;k<TN;k++)t.push(
 store.tk=store.tk||{};store.acc=store.acc||{};
 var timerId=null;
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function gcls(p){return p>=90?"pass":p>=60?"mid":"fail"}
+function renderProg(){
+  var tk="",td=0,i,r;for(i=0;i<TN;i++){r=store.tk[i];tk+='<i class="'+(r&&r.pct!=null?(td++,gcls(r.pct)):"")+'" title="Билет '+(i+1)+'"></i>'}
+  var tp="",pd=0;TLIST.forEach(function(t){var b=store.tb&&store.tb[t];tp+='<i class="'+(b!=null?(pd++,gcls(b)):"")+'" title="'+esc(t)+'"></i>'});
+  $("prog").innerHTML='<b>Билеты: пройдено '+td+' из '+TN+'</b><div class="pg">'+tk+'</div><b>Темы: пройдено '+pd+' из '+TLIST.length+'</b><div class="pg">'+tp+'</div><p class="note" style="margin:0">🟩 от 90% · 🟨 60–89% · 🟥 ниже 60% · серый — ещё не проходили</p>'}
 function renderTickets(){
   var h="",done=0;
-  TICKETS.forEach(function(ids,k){var r=store.tk[k];if(r&&r.pct==null)r=null;var c="tk";if(r){done++;c+=r.pct>=70?" pass":" fail"}
+  TICKETS.forEach(function(ids,k){var r=store.tk[k];if(r&&r.pct==null)r=null;var c="tk";if(r){done++;c+=" "+gcls(r.pct)}
     h+='<button type="button" class="'+c+'" data-k="'+k+'">Билет '+(k+1)+'<small>'+(r?'лучший: '+r.pct+'%':ids.length+' вопр.')+'</small></button>'});
   $("tks").innerHTML=h;
   [].forEach.call($("tks").children,function(b){b.onclick=function(){startTicket(+b.dataset.k)}});
   $("tk-note").textContent="Как настоящий тест: "+TICKETS[0].length+" вопросов в билете, "+MINUTES+" минут, ответ показывается сразу, итог — процент верных. Пройдено билетов: "+done+" из "+TN+".";
 }
 function renderTopics(){
-  var h="";TLIST.forEach(function(t){var n=Q.filter(function(q){return q.topic===t}).length;var a=store.acc[t];var p=a&&a.n?Math.round(a.ok/a.n*100):null;
-    h+='<button type="button" class="tk" data-t="'+esc(t)+'" style="align-items:flex-start;text-align:left">'+esc(t)+'<small>'+n+' вопр.'+(p!==null?' · '+p+'% верно':'')+'</small></button>'});
+  var h="";TLIST.forEach(function(t){var n=Q.filter(function(q){return q.topic===t}).length;var a=store.acc[t];var b=store.tb&&store.tb[t];var cl=b!=null?' '+gcls(b):'';
+    h+='<button type="button" class="tk'+cl+'" data-t="'+esc(t)+'" style="align-items:flex-start;text-align:left">'+esc(t)+'<small>'+n+' вопр.'+(b!=null?' · лучший: '+b+'%':'')+'</small></button>'});
   $("tps").innerHTML=h;
-  [].forEach.call($("tps").children,function(b){b.onclick=function(){var t=b.dataset.t;start(shuffle(Q.map(function(q,i){return q.topic===t?i:-1}).filter(function(i){return i>=0})))}})
+  [].forEach.call($("tps").children,function(b){b.onclick=function(){var t=b.dataset.t;start(shuffle(Q.map(function(q,i){return q.topic===t?i:-1}).filter(function(i){return i>=0})),t)}})
 }
 function startExam(){
   stopTimer();
@@ -741,7 +749,7 @@ function timeUp(){
 
 function show(id){["subjects","start","quiz","result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
 
-function renderStart(){renderTime();
+function renderStart(){renderTime();renderProg();
   $("b-all").textContent="Весь банк ("+Q.length+")";
   $("sub").textContent="Банк из "+Q.length+" вопросов по теме «СтрессТест_Анализ данных» (Delicatest). Ответ проверяется сразу, ошибки собираются в отдельный список.";
   var n=Object.keys(store.wrong).length;
@@ -756,9 +764,9 @@ function renderStart(){renderTime();
   renderTickets();renderTopics();$("ex-stat").textContent=store.ex&&store.ex.n?"Пройдено экзаменов: "+store.ex.n+", лучший результат: "+store.ex.best+"%.":"";
 }
 
-function start(ids){
+function start(ids,topic){
   stopTimer();
-  run={ids:ids,i:0,ok:0,log:[],done:false};
+  run={ids:ids,i:0,ok:0,log:[],done:false,topic:topic||null};
   show("quiz");renderQ();tick();
 }
 
@@ -819,8 +827,9 @@ function finish(){
   stopTimer();
   var total=run.ids.length,pct=Math.round(run.ok/total*100);
   var tkv="";
-  if(run.exam){var epct=Math.round(run.ok/total*100);store.ex=store.ex||{n:0,best:0};store.ex.n++;store.ex.best=Math.max(store.ex.best||0,epct);save();tkv='<span class="verdict '+(epct>=70?'pass':'fail')+'">'+epct+'%'+(run.timeout?' · время вышло':'')+'</span>'}
-  if(run.tk!=null){var tp=Math.round(run.ok/total*100);var prev=store.tk[run.tk];if(!prev||tp>prev.pct)store.tk[run.tk]={pct:tp};tkv='<span class="verdict '+(tp>=70?'pass':'fail')+'">'+tp+'%'+(run.timeout?' · время вышло':'')+'</span>'}
+  if(run.exam){var epct=Math.round(run.ok/total*100);store.ex=store.ex||{n:0,best:0};store.ex.n++;store.ex.best=Math.max(store.ex.best||0,epct);save();tkv='<span class="verdict '+gcls(epct)+'">'+epct+'%'+(run.timeout?' · время вышло':'')+'</span>'}
+  if(run.tk!=null){var tp=Math.round(run.ok/total*100);var prev=store.tk[run.tk];if(!prev||tp>prev.pct)store.tk[run.tk]={pct:tp};tkv='<span class="verdict '+gcls(tp)+'">'+tp+'%'+(run.timeout?' · время вышло':'')+'</span>'}
+  if(run.topic){var tpp=Math.round(run.ok/total*100);store.tb=store.tb||{};if(store.tb[run.topic]==null||tpp>store.tb[run.topic]){store.tb[run.topic]=tpp;tkv='<span class="verdict '+gcls(tpp)+'">'+tpp+'%</span>'}}
   store.runs.push({pct:pct,n:total,ts:Date.now()});if(store.runs.length>50)store.runs.shift();save();
   $("r-title").innerHTML=(run.tk!=null?"Билет "+(run.tk+1)+": ":run.exam?"Пробный экзамен: ":"Готово: ")+run.ok+" из "+total+" ("+pct+"%) "+tkv;
   var bad=run.log.filter(function(l){return !l.ok});
