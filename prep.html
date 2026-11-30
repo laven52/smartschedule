@@ -95,6 +95,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
     <p class="note" id="sync" style="margin:-6px 0 8px"></p>
     <h2>Excel — Анализ данных</h2>
     <div class="stats" id="hist"></div>
+    <p class="note" id="tm" style="margin:8px 0 0"></p>
     <h2 style="margin-top:18px">Пробный экзамен</h2>
     <p class="note" style="margin:4px 0 8px">Как настоящий тест в Деликатесте: 30 случайных вопросов из всего банка, 30 минут на всё. Ответ показывается сразу, итог — процент верных. Вопросы, на которые не успели, считаются ошибками. <span id="ex-stat"></span></p>
     <div class="btnrow" style="margin:0 0 6px"><button class="btn" id="b-exam">Начать экзамен</button></div>
@@ -642,12 +643,12 @@ var TLIST=[];Q.forEach(function(q){if(TLIST.indexOf(q.topic)<0)TLIST.push(q.topi
 
 var KEY="xl-trainer-v2";
 var $=function(id){return document.getElementById(id)};
-var store={wrong:{},runs:[],acc:{},tk:{},ex:{n:0,best:0},ts:0};
+var store={wrong:{},runs:[],acc:{},tk:{},ex:{n:0,best:0},ts:0,time:{}};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.wrong)store=p}}catch(e){}
 var tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}
 var AUTH={},API="";
 (function(){var sp=new URLSearchParams(location.search);API=(sp.get("api")||"").replace(/\/$/,"");if(sp.get("u")&&sp.get("t"))AUTH={u:sp.get("u"),t:sp.get("t")}})();
-function normStore(){store.wrong=store.wrong||{};store.runs=store.runs||[];store.acc=store.acc||{};store.tk=store.tk||{};store.ex=store.ex||{n:0,best:0};store.ts=store.ts||0}
+function normStore(){store.wrong=store.wrong||{};store.runs=store.runs||[];store.acc=store.acc||{};store.tk=store.tk||{};store.ex=store.ex||{n:0,best:0};store.ts=store.ts||0;store.time=store.time||{}}
 function srv(path,extra){return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg?tg.initData:"",subject:"excel"},AUTH,extra||{}))}).then(function(r){return r.json()})}
 var pushT=null,syncState="";
 function setSync(s){syncState=s;var e=$("sync");if(e)e.textContent=s}
@@ -659,6 +660,30 @@ function pull(){if(!API)return;srv("/api/prep/get").then(function(j){
     renderSubjects();if(!$("start").hidden)renderStart()}
   else setSync("вход не выполнен: откройте приложение из бота")}).catch(function(){setSync("нет связи с ботом")})}
 normStore();
+
+/* учёт времени занятий: считаются секунды, пока окно видно и были действия не позже минуты назад */
+var lastAct=Date.now(),tmDirty=0,tmPush=0;
+["pointerdown","keydown","touchstart","scroll","click"].forEach(function(ev){document.addEventListener(ev,function(){lastAct=Date.now()},{passive:true,capture:true})});
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function timeStats(){var t=store.time||{},now=new Date(),wk=0,i,k;
+  for(i=0;i<7;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);wk+=t[dayKey(d)]||0}
+  var streak=0,st=(t[dayKey(now)]||0)>=60?0:1;
+  for(i=st;i<400;i++){var d2=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if((t[dayKey(d2)]||0)>=60)streak++;else break}
+  return{today:t[dayKey(now)]||0,week:wk,streak:streak}}
+function fmtMin(sec){var m=Math.round(sec/60);return m<60?m+" мин":Math.floor(m/60)+" ч "+("0"+m%60).slice(-2)+" мин"}
+function renderTime(){var e=$("tm");if(!e)return;var x=timeStats();
+  e.textContent="⏱ Сегодня: "+fmtMin(x.today)+" · за 7 дней: "+fmtMin(x.week)+(x.streak?" · 🔥 серия: "+x.streak+" дн.":"")}
+setInterval(function(){
+  if(document.hidden||Date.now()-lastAct>60000)return;
+  var k=dayKey();store.time[k]=(store.time[k]||0)+1;tmDirty++;
+  if(tmDirty%10===0){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}if(!$("start").hidden)renderTime()}
+  if(tmDirty%30===0)flushTime()},1000);
+function flushTime(){if(!API||!tmDirty)return;tmDirty=0;
+  var ks=Object.keys(store.time).sort();while(ks.length>120)delete store.time[ks.shift()];
+  store.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  srv("/api/prep/save",{data:store}).catch(function(){})}
+document.addEventListener("visibilitychange",function(){if(document.hidden)flushTime()});
+window.addEventListener("pagehide",flushTime);
 function renderSubjects(){
   var n=store.runs.length,best=store.ex&&store.ex.best?store.ex.best+"%":"—";
   $("subj").innerHTML='<button type="button" class="tk" id="s-excel" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📊 Excel — Анализ данных</b><small>'+Q.length+' вопросов · билеты, экзамен, темы · пройдено заходов: '+n+' · лучший экзамен: '+best+'</small></button>'+
@@ -716,7 +741,7 @@ function timeUp(){
 
 function show(id){["subjects","start","quiz","result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
 
-function renderStart(){
+function renderStart(){renderTime();
   $("b-all").textContent="Весь банк ("+Q.length+")";
   $("sub").textContent="Банк из "+Q.length+" вопросов по теме «СтрессТест_Анализ данных» (Delicatest). Ответ проверяется сразу, ошибки собираются в отдельный список.";
   var n=Object.keys(store.wrong).length;
@@ -829,7 +854,7 @@ $("b-err").onclick=function(){var e=errIds();if(e.length)start(shuffle(e))};
 $("r-all").onclick=function(){if(run&&run.exam)startExam();else start(allIds().slice(0,30))};
 $("r-err").onclick=function(){var e=errIds();if(e.length)start(shuffle(e));else{renderStart();show("start")}};
 $("r-home").onclick=function(){stopTimer();run=null;renderStart();show("start")};
-$("b-reset").onclick=function(){store={wrong:{},runs:[],tk:{},acc:{},ex:{n:0,best:0}};save();renderStart()};
+$("b-reset").onclick=function(){store={wrong:{},runs:[],tk:{},acc:{},ex:{n:0,best:0},time:store.time};save();renderStart()};
 $("b-subj").onclick=function(){stopTimer();renderSubjects();show("subjects")};
 renderSubjects();show("subjects");pull();
 </script>
