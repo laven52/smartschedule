@@ -32,6 +32,8 @@ h2{font:700 20px/1.3 var(--font-head);margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .dots{display:flex;flex-wrap:wrap;gap:5px}
 .pbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.top-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.top-row .rk{width:28px;font-weight:700;text-align:center}.top-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-row small{display:block;color:var(--hint)}.top-row .pt{font-weight:700}.top-row.me{background:var(--good-bg);border-radius:10px;padding-left:6px;padding-right:6px}
+.nick{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;margin:6px 0 8px;background:var(--card);color:var(--text)}
 .resume{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--card)}.resume b{display:block;margin-bottom:2px}.resume small{display:block;color:var(--hint);margin-bottom:8px}.resume button{margin-right:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dot.ok{background:var(--good)} .dot.no{background:var(--bad)} .dot.cur{outline:2px solid var(--accent);outline-offset:2px}
@@ -102,6 +104,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
     <div class="stats" id="hist"></div>
     <p class="note" id="tm" style="margin:8px 0 0"></p>
     <div id="prog" style="margin-top:12px"></div>
+    <div class="btnrow" style="margin:12px 0 0"><button class="btn ghost" id="b-top" type="button">🏆 Рейтинг</button></div>
     <h2 style="margin-top:18px">Пробный экзамен</h2>
     <p class="note" style="margin:4px 0 8px">Как настоящий тест в Деликатесте: 30 случайных вопросов из всего банка, 30 минут на всё. Ответ показывается сразу, итог — процент верных. Вопросы, на которые не успели, считаются ошибками. <span id="ex-stat"></span></p>
     <div class="btnrow" style="margin:0 0 6px"><button class="btn" id="b-exam">Начать экзамен</button></div>
@@ -121,6 +124,13 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
     <p class="note" style="margin:14px 0 0">Вопросы и варианты ответов каждый раз перемешиваются. Тест в Delicatest выдаёт 30 случайных вопросов из большого банка, здесь собрано больше 400. Пометка «проверить» стоит у вопросов, где правильный ответ определён мной не на 100%: сверьте их с лекцией.</p>
   </section>
 
+  <section class="card" id="top" hidden>
+    <div class="btnrow" style="margin:0 0 12px"><button class="btn ghost" id="t-back" type="button">← К списку</button></div>
+    <h2>Рейтинг</h2>
+    <p class="note" style="margin:4px 0 8px">Очки = сумма лучших результатов по билетам и темам + лучший пробный экзамен. Видны только ник и очки, участвуют те, кто сам вступил.</p>
+    <div id="t-join"></div>
+    <div id="t-list"></div>
+  </section>
   <section id="quiz" hidden>
     <div><button class="btn ghost" id="b-back" type="button">← К списку</button></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
@@ -773,7 +783,7 @@ function timeUp(){
   run.timeout=true;finish();
 }
 
-function show(id){["subjects","start","quiz","result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function show(id){["subjects","start","quiz","result","top"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
 
 function renderStart(){renderTime();renderProg();renderResume();
   $("b-all").textContent="Весь банк ("+Q.length+")";
@@ -885,6 +895,31 @@ $("b-back").onclick=function(){
   var ans=run&&run.log&&run.log.length>0&&!run.done;
   if(ans&&!backArm){$("b-back").textContent="Выйти? Прогресс сохранится — нажмите ещё раз";backArm=setTimeout(backReset,4000);return}
   backReset();saveCur(true);stopTimer();run=null;renderStart();show("start")};
+
+/* рейтинг: вступление добровольное, виден только ник */
+function renderTop(){
+  var j=$("t-join"),l=$("t-list");
+  var joined=store.rt===1&&store.nick;
+  j.innerHTML=joined?'<p class="note" style="margin:0 0 8px">Вы в рейтинге как <b>'+esc(store.nick)+'</b>. <a href="#" id="t-leave">Выйти из рейтинга</a></p>'
+    :'<div class="resume"><b>Участвовать в рейтинге?</b><small>Придумайте ник (до 20 символов, без настоящей фамилии). Другие увидят только ник и очки.</small><input class="nick" id="t-nick" maxlength="20" placeholder="Ник" autocomplete="off"><button type="button" class="btn" id="t-go">Вступить</button></div>';
+  if(joined){$("t-leave").onclick=function(e){e.preventDefault();store.rt=0;save();renderTop()}}
+  else{$("t-go").onclick=function(){var v=($("t-nick").value||"").replace(/[^\wа-яёА-ЯЁ .\-]/g,"").replace(/\s+/g," ").trim().slice(0,20);if(v.length<2){$("t-nick").focus();return}store.nick=v;store.rt=1;save();setTimeout(loadTop,900);renderTop()}}
+  loadTop();
+}
+function loadTop(){
+  var l=$("t-list");if(!API){l.innerHTML='<p class="note">Рейтинг доступен при открытии из бота.</p>';return}
+  l.innerHTML='<p class="note">Загрузка…</p>';
+  srv("/api/prep/top").then(function(r){
+    if(!r||!r.ok){l.innerHTML='<p class="note">'+esc((r&&r.err)||"Не удалось загрузить рейтинг")+'</p>';return}
+    if(!r.top.length){l.innerHTML='<p class="note">Пока никого. Вступите первым.</p>';return}
+    var h="";r.top.forEach(function(x,i){var m=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+      h+='<div class="top-row'+(x.me?" me":"")+'"><span class="rk">'+m+'</span><span class="nm">'+esc(x.n)+'<small>билеты '+x.t+'/'+TN+' · экзамен '+x.e+'%</small></span><span class="pt">'+x.s+'</span></div>'});
+    if(r.me&&r.me.rank>r.top.length)h+='<div class="top-row me"><span class="rk">'+r.me.rank+'</span><span class="nm">Вы<small>билеты '+r.me.t+'/'+TN+' · экзамен '+r.me.e+'%</small></span><span class="pt">'+r.me.s+'</span></div>';
+    h+='<p class="note" style="margin-top:8px">Участников: '+r.total+'</p>';
+    l.innerHTML=h}).catch(function(){l.innerHTML='<p class="note">Не удалось загрузить рейтинг</p>'})
+}
+$("b-top").onclick=function(){flushTime();show("top");renderTop()};
+$("t-back").onclick=function(){renderStart();show("start")};
 $("b-exam").onclick=startExam;
 $("b-30").onclick=function(){start(allIds().slice(0,30))};
 $("b-all").onclick=function(){start(allIds())};
