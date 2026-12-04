@@ -31,6 +31,8 @@ h2{font:700 20px/1.3 var(--font-head);margin:0}
 .sub{color:var(--muted);margin:4px 0 0;font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .dots{display:flex;flex-wrap:wrap;gap:5px}
+.pbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.resume{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--card)}.resume b{display:block;margin-bottom:2px}.resume small{display:block;color:var(--hint);margin-bottom:8px}.resume button{margin-right:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dot.ok{background:var(--good)} .dot.no{background:var(--bad)} .dot.cur{outline:2px solid var(--accent);outline-offset:2px}
 .meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
@@ -96,6 +98,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
     <div class="btnrow" style="margin:0 0 12px"><button class="btn ghost" id="b-subj" type="button">← Предметы</button></div>
     <p class="note" id="sync" style="margin:-6px 0 8px"></p>
     <h2>Excel — Анализ данных</h2>
+    <div id="resume"></div>
     <div class="stats" id="hist"></div>
     <p class="note" id="tm" style="margin:8px 0 0"></p>
     <div id="prog" style="margin-top:12px"></div>
@@ -728,8 +731,11 @@ function startExam(){
   stopTimer();
   var all=allIds();
   run={ids:all.slice(0,30),i:0,ok:0,log:[],done:false,exam:true,left:30*60};
-  show("quiz");renderQ();tick();
-  timerId=setInterval(function(){run.left--;tick();if(run.left<=0){stopTimer();run.timeout=true;examEnd()}},1000);
+  show("quiz");renderQ();tick();saveCur(true);runTimer();
+}
+function runTimer(){
+  stopTimer();if(!run||run.left==null)return;
+  timerId=setInterval(function(){run.left--;tick();if(run.left%10===0)saveCur(false);if(run.left<=0){stopTimer();if(run.exam){run.timeout=true;examEnd()}else timeUp()}},1000);
 }
 function examEnd(){ // время вышло: неотвеченные вопросы считаются ошибками
   while(run.log.length<run.ids.length){run.log.push({qi:run.ids[run.log.length],ok:false,pick:[],skipped:true})}
@@ -738,8 +744,28 @@ function examEnd(){ // время вышло: неотвеченные вопр�
 function startTicket(k){
   stopTimer();
   run={ids:shuffle(TICKETS[k]),i:0,ok:0,log:[],done:false,tk:k,left:MINUTES*60};
-  show("quiz");renderQ();tick();
-  timerId=setInterval(function(){run.left--;tick();if(run.left<=0){stopTimer();timeUp()}},1000);
+  show("quiz");renderQ();tick();saveCur(true);runTimer();
+}
+/* сохранение незаконченного прохождения: можно закрыть приложение и продолжить с того же вопроса (таймер на паузе) */
+function saveCur(full){
+  if(!run||run.done){return}
+  store.cur={ids:run.ids,i:run.i,ok:run.ok,log:run.log.map(function(l){return [l.qi,l.ok?1:0,l.pick]}),tk:run.tk,exam:run.exam?1:0,topic:run.topic||null,left:run.left==null?null:run.left,v:Q.length,at:Date.now()};
+  if(full)save();else{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+}
+function curValid(c){return c&&c.v===Q.length&&Array.isArray(c.ids)&&c.ids.length>0&&c.i<c.ids.length&&c.ids.every(function(x){return x>=0&&x<Q.length})}
+function curTitle(c){return c.exam?"Пробный экзамен":c.tk!=null?"Билет "+(c.tk+1):c.topic?"Тема: "+c.topic:"Свободный режим"}
+function renderResume(){
+  var e=$("resume"),c=store.cur;
+  if(!curValid(c)){if(c){delete store.cur}e.innerHTML="";return}
+  var t=c.left!=null?" · осталось "+Math.floor(c.left/60)+":"+("0"+c.left%60).slice(-2):"";
+  e.innerHTML='<div class="resume"><b>Незаконченный прогон: '+esc(curTitle(c))+'</b><small>Вопрос '+(c.i+1)+' из '+c.ids.length+' · верно '+c.ok+t+'</small><button type="button" class="btn" id="rs-go">Продолжить</button><button type="button" class="btn ghost" id="rs-drop">Сбросить</button></div>';
+  $("rs-go").onclick=resumeRun;$("rs-drop").onclick=function(){delete store.cur;save();renderResume()};
+}
+function resumeRun(){
+  var c=store.cur;if(!curValid(c))return;stopTimer();
+  run={ids:c.ids,i:c.i,ok:c.ok,log:c.log.map(function(l){return{qi:l[0],ok:!!l[1],pick:l[2]}}),done:false,exam:!!c.exam,tk:c.tk,topic:c.topic||null,left:c.left};
+  if(run.left==null)delete run.left;
+  show("quiz");renderQ();tick();runTimer();
 }
 function tick(){var t=$("timer");if(!run||run.left==null){t.hidden=true;return}t.hidden=false;var m=Math.floor(run.left/60),s=run.left%60;t.textContent="⏱ "+m+":"+(s<10?"0":"")+s;t.classList.toggle("low",run.left<=60)}
 function timeUp(){
@@ -749,7 +775,7 @@ function timeUp(){
 
 function show(id){["subjects","start","quiz","result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
 
-function renderStart(){renderTime();renderProg();
+function renderStart(){renderTime();renderProg();renderResume();
   $("b-all").textContent="Весь банк ("+Q.length+")";
   $("sub").textContent="Банк из "+Q.length+" вопросов по теме «СтрессТест_Анализ данных» (Delicatest). Ответ проверяется сразу, ошибки собираются в отдельный список.";
   var n=Object.keys(store.wrong).length;
@@ -777,7 +803,9 @@ function renderQ(){
   run.answered=false;
   $("pos").textContent=(run.tk!=null?"Билет "+(run.tk+1)+" · ":"")+(run.exam?"Экзамен · ":"")+"Вопрос "+(run.i+1)+" из "+run.ids.length;
   $("score").textContent="Верно: "+run.ok;
-  var dots="";run.ids.forEach(function(_,k){var c="dot";var l=run.log[k];if(l)c+=l.ok?" ok":" no";if(k===run.i)c+=" cur";dots+='<span class="'+c+'"></span>'});
+  var dots="";
+  if(run.ids.length>60){dots='<div class="pbar"><i style="width:'+Math.round(run.i/run.ids.length*100)+'%"></i></div>'}
+  else run.ids.forEach(function(_,k){var c="dot";var l=run.log[k];if(l)c+=l.ok?" ok":" no";if(k===run.i)c+=" cur";dots+='<span class="'+c+'"></span>'});
   $("dots").innerHTML=dots;
   var m="";
   if(q.t){m='<div class="tbl-wrap"><table class="xl"><thead><tr>'+q.t.h.map(function(h,k){return '<th'+(k===0?' class="rn"':'')+'>'+esc(h)+'</th>'}).join("")+'</tr></thead><tbody>'+
@@ -812,11 +840,12 @@ function answer(k){
   if(ok){run.ok++;delete store.wrong[qi]}else store.wrong[qi]=(store.wrong[qi]||0)+1;
   save();
   $("score").textContent="Верно: "+run.ok;
-  var cur=$("dots").children[run.i];cur.classList.add(ok?"ok":"no");
+  var cur=run.ids.length>60?null:$("dots").children[run.i];if(cur)cur.classList.add(ok?"ok":"no");
   $("fb").innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'Верно':'Неверно. Правильно: '+(multi?q.a.map(function(i){return esc(q.o[i])}).join('; '):esc(q.o[right])))+'</b>'+esc(q.e)+'</div>'+
     (q.chk?'<div class="warn">Проверить: я определил этот ответ с оговоркой, сверьте с лекцией.</div>':'');
   var last=run.i===run.ids.length-1;
   $("next").textContent=last?"Показать итог":"Дальше";$("next").hidden=false;$("next").focus();
+  if(last){delete store.cur;save()}else{run.i++;saveCur(true);run.i--}
 }
 
 $("next").onclick=function(){
@@ -824,7 +853,7 @@ $("next").onclick=function(){
 };
 
 function finish(){
-  stopTimer();
+  stopTimer();run.done=true;delete store.cur;
   var total=run.ids.length,pct=Math.round(run.ok/total*100);
   var tkv="";
   if(run.exam){var epct=Math.round(run.ok/total*100);store.ex=store.ex||{n:0,best:0};store.ex.n++;store.ex.best=Math.max(store.ex.best||0,epct);save();tkv='<span class="verdict '+gcls(epct)+'">'+epct+'%'+(run.timeout?' · время вышло':'')+'</span>'}
@@ -854,8 +883,8 @@ var backArm=null;
 function backReset(){clearTimeout(backArm);backArm=null;$("b-back").textContent="← К списку"}
 $("b-back").onclick=function(){
   var ans=run&&run.log&&run.log.length>0&&!run.done;
-  if(ans&&!backArm){$("b-back").textContent="Выйти? Прогресс не сохранится — нажмите ещё раз";backArm=setTimeout(backReset,4000);return}
-  backReset();stopTimer();run=null;renderStart();show("start")};
+  if(ans&&!backArm){$("b-back").textContent="Выйти? Прогресс сохранится — нажмите ещё раз";backArm=setTimeout(backReset,4000);return}
+  backReset();saveCur(true);stopTimer();run=null;renderStart();show("start")};
 $("b-exam").onclick=startExam;
 $("b-30").onclick=function(){start(allIds().slice(0,30))};
 $("b-all").onclick=function(){start(allIds())};
@@ -863,6 +892,7 @@ $("b-err").onclick=function(){var e=errIds();if(e.length)start(shuffle(e))};
 $("r-all").onclick=function(){if(run&&run.exam)startExam();else start(allIds().slice(0,30))};
 $("r-err").onclick=function(){var e=errIds();if(e.length)start(shuffle(e));else{renderStart();show("start")}};
 $("r-home").onclick=function(){stopTimer();run=null;renderStart();show("start")};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&run&&!run.done&&$("quiz").hidden===false)saveCur(true)});
 $("b-reset").onclick=function(){store={wrong:{},runs:[],tk:{},acc:{},ex:{n:0,best:0},time:store.time};save();renderStart()};
 $("b-subj").onclick=function(){stopTimer();renderSubjects();show("subjects")};
 renderSubjects();show("subjects");pull();
