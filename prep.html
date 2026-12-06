@@ -99,7 +99,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
   <section class="card" id="start" hidden>
     <div class="btnrow" style="margin:0 0 12px"><button class="btn ghost" id="b-subj" type="button">← Предметы</button></div>
     <p class="note" id="sync" style="margin:-6px 0 8px"></p>
-    <h2>Excel — Анализ данных</h2>
+    <h2 id="mode-title">Excel — Анализ данных</h2>
     <div id="resume"></div>
     <div class="stats" id="hist"></div>
     <p class="note" id="tm" style="margin:8px 0 0"></p>
@@ -121,7 +121,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
       <button class="btn ghost" id="b-err">Только мои ошибки</button>
       <button class="btn ghost" id="b-reset">Сбросить историю</button>
     </div>
-    <p class="note" style="margin:14px 0 0">Вопросы и варианты ответов каждый раз перемешиваются. Тест в Delicatest выдаёт 30 случайных вопросов из большого банка, здесь собрано больше 400. Пометка «проверить» стоит у вопросов, где правильный ответ определён мной не на 100%: сверьте их с лекцией.</p>
+    <p class="note" style="margin:14px 0 0">Вопросы и варианты ответов каждый раз перемешиваются. Тест в Delicatest выдаёт 30 случайных вопросов из большого банка, <span id="bank-n"></span> Пометка «проверить» стоит у вопросов, где правильный ответ определён мной не на 100%: сверьте их с лекцией.</p>
   </section>
 
   <section class="card" id="top" hidden>
@@ -861,12 +861,24 @@ var X6=[
 ["Типы условного форматирования в MS Excel включают:","Все перечисленные варианты","Форматирование на основе ранга значений, такого как верхние или нижние значения¦Форматирование значений, которые больше, меньше или равны среднему значению¦Форматирование только ячеек, содержащих определенные числа, текст, даты или выражения","Есть правила выделения, первые/последние значения, выше/ниже среднего, гистограммы, шкалы и значки."],
 ["Для столбца «Тарифная ставка» нужно разрешить ввод только целых чисел от 15 до 150. Выберите правильную последовательность действий.","В окне «Проверки данных» выбрать тип данных «Целое число», затем значение «между» и задать минимальное значение 15 и максимальное значение 150","В окне «Проверки данных» выбрать тип данных «Список», затем в поле «источник» ввести 15;150¦В окне «Проверки данных» выбрать тип данных «Целое число», затем значение «равно» и задать 15…150¦В окне «Проверки данных» выбрать тип данных «Действительное», затем значение «между» и задать минимальное значение 15 и максимальное значение 150","Целое число + «между» + минимум и максимум. «Действительное» пропустило бы дроби."],
 ["Можно ли редактировать исходные данные прямо через сводную таблицу?","Нет, данные в сводной таблице можно только просматривать.","Да, но только после ручного обновления сводной таблицы.¦Нет, редактирование не приводит к автоматическому обновлению.¦Да, если включена опция автоматического обновления.","Ячейки значений сводной не редактируются, Excel выдаст предупреждение. Менять нужно источник и затем обновлять.","chk"],
-["Сколько диапазонов (аргументов) суммируется в формуле =СУММ(F2;F6:F15;A6:C13;H1:H5;J1;L1;N1)?","7","1¦20¦10¦6","Аргументы разделены «;»: F2, F6:F15, A6:C13, H1:H5, J1, L1, N1 — всего 7."]
+["Сколько диапазонов (аргументов) суммируется в формуле =СУММ(F2;F6:F15;A6:C13;H1:H5;J1;L1;N1)?","7","1¦20¦10¦6","Аргументы разделены «;»: F2, F6:F15, A6:C13, H1:H5, J1, L1, N1 — всего 7."],
+["Сводная таблица, вкладка «Анализ»: 1 — «Вставить срез», 2 — «Вставить временную шкалу», 3 — «Поля, элементы и наборы». Какой фильтр можно использовать и для числовых, и для текстовых данных?","1 — Вставить срез","2 — Вставить временную шкалу¦3 — Поля, элементы и наборы¦Все три","Срез фильтрует по любому полю — тексту или числам. Временная шкала работает только с датами. «Поля, элементы и наборы» — это вычисления, а не фильтр."],
+["Каким образом можно удалить повторяющиеся значения в диапазоне ячеек?","Использовать функцию 'Удалить дубликаты' на вкладке 'Данные'","Применить условное форматирование и вручную удалить дубли¦Использовать формулу VLOOKUP (ВПР) для идентификации и удаления дублей¦Отсортировать данные и вручную удалить повторяющиеся строки","Данные → Удалить дубликаты удаляет повторы за один шаг."],
+["Какая функция НЕ доступна непосредственно в полях значений сводной таблицы?","МОДА","МАКС¦СРЗНАЧ¦СУММ","В параметрах поля значений есть сумма, количество, среднее, максимум, минимум и др., но нет моды и медианы."],
+["Каждый день в конец таблицы дописываются новые строки, а формулы и диаграммы приходится расширять вручную. Что сделать, чтобы они расширялись сами?","Форматировать как таблицу","Сгруппировать строки¦Применить стиль ячеек¦Закрепить области¦Объединить ячейки","«Умная» таблица (Ctrl+T) автоматически включает новые строки, и формулы, диаграммы и сводные подхватывают их."],
+["Фильтр в сводной таблице может быть применён к каким типам данных?","К числовым и текстовым данным","Только к формулам¦Только к датам¦Только к числовым данным","Есть фильтры по подписям (текст), по значениям (числа) и по датам."],
+["Сводная таблица с итогами по каждому менеджеру, вкладка «Конструктор»: 1 — «Промежуточные итоги», 2 — «Общие итоги», 3 — «Макет отчёта». Какая команда удалит итоги по каждому менеджеру?","1 — Промежуточные итоги → Не показывать","2 — Общие итоги¦3 — Макет отчёта¦Выделить строки со словом «Итог» и удалить","Строки «… Итог» под каждым менеджером — это промежуточные итоги. «Общие итоги» отвечают только за последнюю строку и столбец. Удалить строки сводной вручную нельзя."]
 ];
-X=X.concat(X3,X4,X5,X6);
-X.forEach(function(r){var c=r[1].split("¦"),w=r[2].split("¦"),fl=(r[4]||"")+(r[5]||"");
+var MODE=(new URLSearchParams(location.search).get("bank")==="session")?"session":"stress";
+X=X.concat(X3,X4,X5);
+function mkX(r){var c=r[1].split("¦"),w=r[2].split("¦"),fl=(r[4]||"")+(r[5]||"");
   var o={q:r[0],o:c.concat(w),a:c.length>1?c.map(function(_,i){return i}):0,e:r[3]};
-  if(fl.indexOf("m")>-1)o.multi=1;if(fl.indexOf("chk")>-1)o.chk=1;if(r[6])o.t=r[6];Q.push(o)});
+  if(fl.indexOf("m")>-1)o.multi=1;if(fl.indexOf("chk")>-1)o.chk=1;if(r[6])o.t=r[6];return o}
+X.forEach(function(r){Q.push(mkX(r))});
+/* Банк к сессии = вопросы стресс-теста 06.12: эти номера из основного банка + X6 */
+var SESS_OLD=[0,3,17,19,20,21,22,23,24,26,29,35,39,40,44,54,64,68,76,80,81,83,84,85,86,87,88,91,94,97,99,101,103,104,105,106,108,109,110,111,120,121,125,126,127,128,129,185,186,187,214,221,222,223,224,230,231,236,237,238,239,240,244,250,251,252,253,261,262,267,268,269,276,288,289,290,296,301,302,303,304,313,314,315,320,322,326,327,332,340,341,350,351,356,357,358,360,365,384,389,401,442];
+var STRESS_N=Q.length,SESS_N=SESS_OLD.length+X6.length;
+if(MODE==="session"){var QB=Q;Q=SESS_OLD.map(function(i){return QB[i]}).concat(X6.map(mkX))}
 var NBASE=Q.length;
 var TOPICS=[
 ["Power Query",/power query|запрос/i],
@@ -891,7 +903,7 @@ function topicOf(q){var head=q.q,s=q.q+" "+q.o.join(" "),i;
 Q.forEach(function(q){q.topic=topicOf(q)});
 var TLIST=[];Q.forEach(function(q){if(TLIST.indexOf(q.topic)<0)TLIST.push(q.topic)});TLIST.sort();
 
-var KEY="xl-trainer-v2";
+var KEY=MODE==="session"?"xl-session-v1":"xl-trainer-v2";
 var $=function(id){return document.getElementById(id)};
 var store={wrong:{},runs:[],acc:{},tk:{},ex:{n:0,best:0},ts:0,time:{}};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.wrong)store=p}}catch(e){}
@@ -899,7 +911,7 @@ var tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(
 var AUTH={},API="";
 (function(){var sp=new URLSearchParams(location.search);API=(sp.get("api")||"").replace(/\/$/,"");if(sp.get("u")&&sp.get("t"))AUTH={u:sp.get("u"),t:sp.get("t")}})();
 function normStore(){store.wrong=store.wrong||{};store.runs=store.runs||[];store.acc=store.acc||{};store.tk=store.tk||{};store.ex=store.ex||{n:0,best:0};store.ts=store.ts||0;store.time=store.time||{};store.tb=store.tb||{}}
-function srv(path,extra){return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg?tg.initData:"",subject:"excel"},AUTH,extra||{}))}).then(function(r){return r.json()})}
+function srv(path,extra){return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg?tg.initData:"",subject:(MODE==="session"?"excel_sess":"excel")},AUTH,extra||{}))}).then(function(r){return r.json()})}
 var pushT=null,syncState="";
 function setSync(s){syncState=s;var e=$("sync");if(e)e.textContent=s}
 function push(){if(!API)return;setSync("сохраняю…");srv("/api/prep/save",{data:store}).then(function(j){setSync(j&&j.ok?"сохранено в боте ✓":"не удалось сохранить (прогресс остаётся на этом устройстве)")}).catch(function(){setSync("нет связи: прогресс остаётся на этом устройстве")})}
@@ -907,7 +919,7 @@ function save(){store.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(
 function pull(){if(!API)return;srv("/api/prep/get").then(function(j){
   if(j&&j.ok){if(j.data&&j.data.ts&&j.data.ts>=store.ts){store=j.data;normStore();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}setSync("прогресс загружен из бота ✓")}
     else if(store.ts){push()}else setSync("")
-    renderSubjects();if(!$("start").hidden)renderStart()}
+    if(!$("subjects").hidden){if($("s-back"))renderChooser();else renderSubjects()}if(!$("start").hidden)renderStart()}
   else setSync("вход не выполнен: откройте приложение из бота")}).catch(function(){setSync("нет связи с ботом")})}
 normStore();
 
@@ -935,10 +947,25 @@ function flushTime(){if(!API||!tmDirty)return;tmDirty=0;
 document.addEventListener("visibilitychange",function(){if(document.hidden)flushTime()});
 window.addEventListener("pagehide",flushTime);
 function renderSubjects(){
-  var n=store.runs.length,best=store.ex&&store.ex.best?store.ex.best+"%":"—";
-  $("subj").innerHTML='<button type="button" class="tk" id="s-excel" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📊 Excel — Анализ данных</b><small>'+Q.length+' вопросов · билеты, экзамен, темы · пройдено заходов: '+n+' · лучший экзамен: '+best+'</small></button>'+
+  $("subj").innerHTML='<button type="button" class="tk" id="s-excel" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📊 Excel — Анализ данных</b><small>Стресс-тест · Банк к сессии</small></button>'+
    '<div class="tk" style="align-items:flex-start;text-align:left;padding:14px;cursor:default;opacity:.6"><b style="font-size:17px">Другие предметы</b><small>Скоро</small></div>';
-  $("s-excel").onclick=function(){renderStart();show("start")}}
+  $("s-excel").onclick=renderChooser}
+function renderChooser(){
+  var n=store.runs.length,best=store.ex&&store.ex.best?store.ex.best+"%":"—";
+  function card(m,ic,title,cnt,desc){var cur=m===MODE;return '<button type="button" class="tk" data-m="'+m+'" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">'+ic+' '+title+'</b><small>'+cnt+' вопросов · '+desc+(cur?' · заходов: '+n+' · лучший экзамен: '+best:'')+'</small></button>'}
+  $("subj").innerHTML='<button type="button" class="btn ghost" id="s-back" style="justify-self:start">← Предметы</button>'+
+    card("stress","📝","Стресс-тест",STRESS_N,"обычный банк по Excel")+
+    card("session","🎓","Банк к сессии",SESS_N,"вопросы стресс-теста 06.12: билеты по 30 и экзамен как в Delicatest");
+  $("s-back").onclick=renderSubjects;
+  [].forEach.call($("subj").querySelectorAll("[data-m]"),function(b){b.onclick=function(){goMode(b.dataset.m)}});
+  show("subjects")}
+function goMode(m){if(m===MODE){renderStart();show("start");return}
+  flushTime();var sp=new URLSearchParams(location.search);if(m==="session")sp.set("bank","session");else sp.delete("bank");sp.set("open","1");
+  location.replace(location.pathname+"?"+sp.toString()+location.hash)}
+function applyMode(){
+  $("mode-title").textContent=MODE==="session"?"Excel — Банк к сессии":"Excel — Стресс-тест";
+  $("sub").textContent=MODE==="session"?"Вопросы из стресс-теста 06.12 (Анализ данных). Билеты по 30 вопросов и пробный экзамен — как в Delicatest.":"Банк вопросов из теста «СтрессТест_Анализ данных». Ответ проверяется сразу, ошибки собираются в отдельный список.";
+  $("bank-n").textContent="Здесь "+Q.length+" вопросов."}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function isRight(q,i){return Array.isArray(q.a)?q.a.indexOf(i)>-1:q.a===i}
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
@@ -1163,7 +1190,7 @@ $("r-err").onclick=function(){var e=errIds();if(e.length)start(shuffle(e));else{
 $("r-home").onclick=function(){stopTimer();run=null;renderStart();show("start")};
 document.addEventListener("visibilitychange",function(){if(document.hidden&&run&&!run.done&&$("quiz").hidden===false)saveCur(true)});
 $("b-reset").onclick=function(){store={wrong:{},runs:[],tk:{},acc:{},ex:{n:0,best:0},time:store.time};save();renderStart()};
-$("b-subj").onclick=function(){stopTimer();renderSubjects();show("subjects")};
-renderSubjects();show("subjects");pull();
+$("b-subj").onclick=function(){stopTimer();renderChooser()};
+applyMode();if(new URLSearchParams(location.search).get("open")){renderStart();show("start")}else{renderSubjects();show("subjects")}pull();
 </script>
 </body></html>
