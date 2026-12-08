@@ -82,6 +82,10 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
 .timer{font-variant-numeric:tabular-nums;font-weight:600}.timer.low{color:var(--bad)}
 .verdict{font:700 15px var(--font-head);padding:6px 12px;border-radius:99px;display:inline-block}
 .verdict.pass{background:var(--good-bg);color:var(--good)} .verdict.fail{background:var(--bad-bg);color:var(--bad)}
+#theory details{border-top:1px solid var(--line)}#theory summary{font:600 16px/1.35 var(--font-body);padding:13px 0;cursor:pointer}#theory summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.th-b{font-size:15px;padding:0 0 12px;overflow-wrap:anywhere}.th-b ul{margin:0 0 12px;padding-left:20px}.th-b li{margin:0 0 7px}.th-b p{margin:0 0 10px}
+.th-b code{font:500 .92em ui-monospace,Menlo,Consolas,monospace;background:var(--accent-soft);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.th-b table{border-collapse:collapse;width:100%;font-size:14px}.th-b th,.th-b td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.th-b th{background:var(--accent-soft)}
 </style>
 
 <div class="wrap" id="app">
@@ -122,6 +126,521 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
       <button class="btn ghost" id="b-reset">Сбросить историю</button>
     </div>
     <p class="note" style="margin:14px 0 0">Вопросы и варианты ответов каждый раз перемешиваются. Тест в Delicatest выдаёт 30 случайных вопросов из большого банка, <span id="bank-n"></span> Пометка «проверить» стоит у вопросов, где правильный ответ определён мной не на 100%: сверьте их с лекцией.</p>
+  </section>
+
+  <section class="card" id="theory" hidden>
+    <div class="btnrow" style="margin:0 0 12px"><button class="btn ghost" id="th-back" type="button">← Назад</button></div>
+    <h2>Excel — Теория</h2>
+    <p class="note" style="margin:4px 0 12px">Шпаргалка по темам банка к сессии. Нажмите на тему, чтобы открыть. Ответы неофициальные: если в лекции иначе, верьте лекции.</p>
+    <details><summary>1. Файлы и листы</summary><div class="th-b"><ul>
+<li>До 2003 включительно: <code>.xls</code>. С 2007: <code>.xlsx</code>. Расширение = тип файла.</li>
+<li>Файл Excel и книга Excel: синонимы. Книга состоит из листов, ярлыки листов слева внизу.</li>
+<li><code>Ctrl+S</code>, дискетка или Файл → Сохранить: сохранить в этом же файле.</li>
+<li><code>F12</code> или «Сохранить как»: новое имя, исходный файл не портится.</li>
+<li>Имя листа: до 31 символа, без <code>/ \ * ? : [ ]</code>.</li>
+<li>Скрыть лист: Формат → Лист → Скрыть.</li>
+</ul></div></details>
+    <details><summary>2. Ячейки, ввод, форматы</summary><div class="th-b"><ul>
+<li>Столбцы: латинские буквы, строки: цифры. Верный адрес: <code>ZZ1</code>. Ячейка: наименьшая единица таблицы.</li>
+<li>Диапазон: ячейки рядом, прямоугольником. Формула диапазоном быть не может.</li>
+<li>Число ячеек = столбцы × строки: <code>A1:B3</code> = 6, <code>A2:B4</code> = 6, <code>A1:C3</code> = 9, <code>A5:D8</code> = 16, <code>E2:G11</code> = 30.</li>
+<li><code>Ctrl</code> + мышь: выделить несмежные ячейки. <code>Enter</code>: подтвердить ввод.</li>
+<li>Изменить данные: строка формул или двойной щелчок по ячейке.</li>
+<li>Формат по умолчанию: Общий. Основные типы данных: текст, числа. Картинку в ячейку ввести нельзя.</li>
+<li>Длинный текст, соседняя справа ячейка занята: видна только часть, остальное не пропадает.</li>
+<li>Проценты: 0,70 показывается как 70%. Видно 12,5%, а в расчёте участвует 0,125.</li>
+<li>Дата = порядковый номер дня: 01.01.2026 = 46023. Время = доля суток: 12:00 = 0,5.</li>
+<li>Длительность в календарных днях: <code>=D2-C2+1</code>.</li>
+<li>Число как текст: прижато влево, зелёный треугольник в углу.</li>
+<li>Маркер автозаполнения: чёрный крестик в правом нижнем углу. Копирует, продолжает ряды и формулы, но формат не меняет.</li>
+</ul></div></details>
+    <details><summary>3. Ссылки</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Вид</th>
+<th>Пример</th>
+<th>При копировании</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Относительная</td>
+<td><code>A1</code></td>
+<td>меняется всё</td>
+</tr>
+<tr>
+<td>Абсолютная</td>
+<td><code>$A$1</code></td>
+<td>не меняется ничего</td>
+</tr>
+<tr>
+<td>Смешанная</td>
+<td><code>C$3</code></td>
+<td>не меняется строка</td>
+</tr>
+<tr>
+<td>Смешанная</td>
+<td><code>$A6</code></td>
+<td>не меняется столбец</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Видов ссылок три. «Обязательной» ссылки не бывает.</li>
+<li>Копируем <code>=B5*5</code> из H5 в H7: получится <code>=B7*5</code>.</li>
+<li>Пересчёт по одному курсу из B1: <code>=A3*$B$1</code>.</li>
+<li>Другой лист: <code>Лист1!B6</code>. Пример: <code>=СРЗНАЧ(Лист1!B6;Лист5!C3)</code>.</li>
+<li><code>=СУММ(B2:C8)</code>, удалили первый столбец и вставили строку сверху: станет <code>=СУММ(A3:B9)</code>.</li>
+</ul></div></details>
+    <details><summary>4. Формулы</summary><div class="th-b"><ul>
+<li>Начинаются с одного <code>=</code>. <code>A1/B1/</code> без <code>=</code> останется текстом. <code>==</code> это ошибка.</li>
+<li>Порядок: скобки, <code>^</code>, затем <code>*</code> и <code>/</code>, затем <code>+</code> и <code>-</code>. При 1, 6, 3: <code>=A1+B1/2*C1</code> = 10.</li>
+<li>Умножение писать явно: 5(A2+C3):3(2B2-3D3) → <code>=5*(A2+C3)/(3*(2*B2-3*D3))</code>.</li>
+<li>A1 разделить на сумму A2 и A3: <code>=A1/(A2+A3)</code>.</li>
+<li>Склеить текст: <code>&amp;</code> или СЦЕПИТЬ. С пробелом: <code>=B2&amp;" "&amp;C2</code>.</li>
+<li><code>@</code> не арифметический оператор. Фигурные скобки <code>{ }</code>: признак формулы массива.</li>
+<li>В скобках после функции: список аргументов. Аргументы через <code>;</code>.</li>
+<li>Увидеть формулы вместо результатов: режим отображения формул.</li>
+</ul></div></details>
+    <details><summary>5. Ошибки</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Ошибка</th>
+<th>Причина</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#Н/Д</code></td>
+<td>значение не найдено</td>
+</tr>
+<tr>
+<td><code>#ЗНАЧ!</code></td>
+<td>не тот тип данных или аргумент: 61 + «десять»</td>
+</tr>
+<tr>
+<td><code>#ИМЯ?</code></td>
+<td>Excel не узнаёт функцию или имя</td>
+</tr>
+<tr>
+<td><code>#ССЫЛКА!</code></td>
+<td>ячейка удалена или недоступна</td>
+</tr>
+<tr>
+<td><code>#ДЕЛ/0!</code></td>
+<td>деление на ноль или на пустую ячейку</td>
+</tr>
+</tbody>
+</table></div>
+<p>Вывести 0 вместо ошибки: <code>=ЕСЛИОШИБКА(B2/C2;0)</code>.</p></div></details>
+    <details><summary>6. ЕСЛИ, И, ИЛИ</summary><div class="th-b"><ul>
+<li><code>=ЕСЛИ(условие; если да; если нет)</code>: три аргумента, первый всегда условие.</li>
+<li><strong>И</strong>: верны все условия. <code>=И(5&gt;3;2&lt;&gt;2)</code> = ЛОЖЬ.</li>
+<li><strong>ИЛИ</strong>: верно хотя бы одно. <code>=ИЛИ(5&lt;3;10=10)</code> = ИСТИНА.</li>
+<li>И и ИЛИ ставятся внутрь ЕСЛИ, перед скобкой с условиями: <code>=ЕСЛИ(И(A1&gt;=50;A1&lt;=100);"Норма";"Вне нормы")</code>.</li>
+<li>«Не менее», «от» = <code>&gt;=</code>. «Не более», «до … включительно» = <code>&lt;=</code>. «Более» = <code>&gt;</code>. «Не равно» = <code>&lt;&gt;</code>. Пустая ячейка = <code>""</code>.</li>
+<li>Текст в кавычках, числа и адреса без кавычек.</li>
+<li>Вложенное ЕСЛИ: <code>=ЕСЛИ(A1&gt;=90;"A";ЕСЛИ(A1&gt;=70;"B";"C"))</code>.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Формула</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=ЕСЛИ(A1&gt;100;A1;ЕСЛИ(A1&lt;36;0;A1*2))</code>, A1 = 36</td>
+<td>72</td>
+</tr>
+<tr>
+<td><code>=ЕСЛИ(МАКС(1;2)&gt;3;4;5)</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>=ЕСЛИ(И(10&gt;5;3&lt;2);"Да";"Нет")</code></td>
+<td>Нет</td>
+</tr>
+<tr>
+<td><code>=ЕСЛИ(B1+1&lt;&gt;6;"ДА";"НЕТ")</code>, когда «ДА»</td>
+<td>при любом B1, кроме 5</td>
+</tr>
+<tr>
+<td><code>=ЕСЛИ(ИЛИ(A1&lt;20;A1&gt;40);"красный";ЕСЛИ(И(A1&gt;=30;A1&lt;&gt;40);"синий";"зеленый"))</code></td>
+<td>25 и 40: зелёный, 35: синий, 45: красный</td>
+</tr>
+</tbody>
+</table></div></div></details>
+    <details><summary>7. ВПР</summary><div class="th-b"><p><code>=ВПР(что ищем; диапазон; номер столбца; 0 или 1)</code>. На английском VLOOKUP. У ГПР столько же аргументов.</p>
+<ul>
+<li><code>0</code> или ЛОЖЬ: точный поиск. <code>1</code> или ИСТИНА: ближайшее меньшее, таблица по возрастанию.</li>
+<li>Четвёртый аргумент не указан: ВПР ищет приблизительно. Отсюда неправильные цены.</li>
+<li>Ищет только в первом столбце диапазона. В словаре «английский, русский» переводит только с английского на русский.</li>
+<li>Находит только первое совпадение, не все.</li>
+<li>Номер столбца считается внутри диапазона, скрытые столбцы тоже считаются.</li>
+<li><code>*</code> любое число символов, <code>?</code> ровно один. «Кругов» не найдёт «Кругов А.П.», а <code>Кругов*</code> найдёт.</li>
+<li>Скидка по интервалам сумм: <code>=ВПР(B2;E:F;2;1)</code>.</li>
+<li>Подставить цену из другой таблицы или файла: ВПР.</li>
+</ul></div></details>
+    <details><summary>8. Функции подсчёта</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>Функция</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сколько сотрудников в отделе, сколько оплат Kaspi QR</td>
+<td>СЧЁТЕСЛИ</td>
+</tr>
+<tr>
+<td>Сумма по одному условию (подписчики из TikTok)</td>
+<td><code>СУММЕСЛИ(диапазон; критерий; диапазон_суммирования)</code></td>
+</tr>
+<tr>
+<td>Сумма по нескольким условиям (модель + менеджер)</td>
+<td>СУММЕСЛИМН, диапазон суммирования первый</td>
+</tr>
+<tr>
+<td>Условие «больше значения в H1»</td>
+<td><code>"&gt;"&amp;H1</code></td>
+</tr>
+<tr>
+<td>Средневзвешенная цена</td>
+<td><code>=СУММПРОИЗВ(B2:B10;C2:C10)/СУММ(C2:C10)</code></td>
+</tr>
+<tr>
+<td>Сумма только видимых строк при фильтре</td>
+<td><code>=ПРОМЕЖУТОЧНЫЕ.ИТОГИ(109;E2:E500)</code></td>
+</tr>
+<tr>
+<td>Убрать лишние пробелы</td>
+<td>СЖПРОБЕЛЫ (TRIM)</td>
+</tr>
+<tr>
+<td>Engagement Rate</td>
+<td><code>=(B2+C2+D2)/E2</code></td>
+</tr>
+<tr>
+<td>Корреляция</td>
+<td>КОРРЕЛ, группа «статистические»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Число аргументов считай по <code>;</code>: <code>=СУММ(F2;F6:F15;A6:C13;H1:H5;J1;L1;N1)</code> = 7.</p></div></details>
+    <details><summary>9. Какой инструмент выбрать</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Шапка уезжает при прокрутке</td>
+<td>Закрепить области</td>
+</tr>
+<tr>
+<td>Оставить на экране нужные строки</td>
+<td>Автофильтр</td>
+</tr>
+<tr>
+<td>10 лучших постов</td>
+<td>Фильтр «Первые 10»</td>
+</tr>
+<tr>
+<td>Условие ИЛИ по разным столбцам + копия на другой лист</td>
+<td>Расширенный фильтр</td>
+</tr>
+<tr>
+<td>Сначала по отделу, потом по зарплате</td>
+<td>Настраиваемая сортировка</td>
+</tr>
+<tr>
+<td>Сортировка по одному столбцу</td>
+<td>Кнопки АЯ / ЯА</td>
+</tr>
+<tr>
+<td>Повторяющиеся фамилии</td>
+<td>Данные → Удалить дубликаты</td>
+</tr>
+<tr>
+<td>ФИО или utm-метка в отдельные столбцы</td>
+<td>Текст по столбцам</td>
+</tr>
+<tr>
+<td>Ввёл пример, Excel заполнил остальное</td>
+<td>Мгновенное заполнение</td>
+</tr>
+<tr>
+<td>Заменить «ТОО» на «АО» везде</td>
+<td>Найти и заменить</td>
+</tr>
+<tr>
+<td>Строку превратить в столбик</td>
+<td>Специальная вставка → Транспонировать</td>
+</tr>
+<tr>
+<td>Не дать ввести 150 баллов или «Алмата»</td>
+<td>Проверка данных (число «между» или список)</td>
+</tr>
+<tr>
+<td>Собрать листы филиалов в один итог</td>
+<td>Консолидация</td>
+</tr>
+<tr>
+<td>Скрывать месяцы кнопкой «−»</td>
+<td>Группировка</td>
+</tr>
+<tr>
+<td>Зарплата за год по отделам (варианты: группировать, фильтр, сортировка)</td>
+<td>Группировать</td>
+</tr>
+<tr>
+<td>Среднее, медиана, отклонение одним отчётом</td>
+<td>Пакет анализа</td>
+</tr>
+<tr>
+<td>Формулы и диаграммы сами расширяются</td>
+<td>Форматировать как таблицу</td>
+</tr>
+<tr>
+<td>Одинаковая чистка каждый месяц</td>
+<td>Power Query</td>
+</tr>
+<tr>
+<td>Быстрые итоги по большой таблице</td>
+<td>Сводная таблица</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Промежуточные итоги</strong>: сначала сортировка по тому столбцу, по которому считаем. Без неё итоги добавятся, но задача не решится.</li>
+<li><strong>Расширенный фильтр</strong>: условия в одной строке = И, в разных строках = ИЛИ. Возраст 25–35 и HR: два столбца ВОЗРАСТ (<code>&gt;=25</code> и <code>&lt;=35</code>) и HR в одной строке.</li>
+<li><strong>Сортировать</strong> нельзя по графическим данным. Менять шрифт для сортировки не нужно.</li>
+<li><strong>Плоская таблица</strong>: без объединённых ячеек в шапке.</li>
+<li><strong>Умная таблица</strong> даёт стили, фильтры, авторасширение. Не создаёт макросы и не удаляет дубликаты сама. Стиль потом можно менять.</li>
+</ul></div></details>
+    <details><summary>10. Условное форматирование</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Что нужно</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CTR ниже 1% красным, выделить крупные суммы</td>
+<td>Условное форматирование</td>
+</tr>
+<tr>
+<td>Тепловая карта</td>
+<td>Цветовые шкалы</td>
+</tr>
+<tr>
+<td>Полоска внутри ячейки</td>
+<td>Гистограммы</td>
+</tr>
+<tr>
+<td>Стрелки вверх, вбок, вниз</td>
+<td>Наборы значков</td>
+</tr>
+<tr>
+<td>Мини-график в ячейке</td>
+<td>Спарклайны (это не условное форматирование)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Работает по значениям или формулам. На вопрос про типы ответ «все перечисленные».</p></div></details>
+    <details><summary>11. Диаграммы</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>Тип</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Доли от 100%, структура</td>
+<td>Круговая</td>
+</tr>
+<tr>
+<td>Изменение по неделям</td>
+<td>График</td>
+</tr>
+<tr>
+<td>Сравнить филиалы, департаменты, наборы данных</td>
+<td>Гистограмма (столбчатая)</td>
+</tr>
+<tr>
+<td>Сравнить относительные величины категорий</td>
+<td>Линейчатая</td>
+</tr>
+<tr>
+<td>Связь рекламы и продаж, корреляция</td>
+<td>Точечная</td>
+</tr>
+<tr>
+<td>Из выручки в чистую прибыль</td>
+<td>Каскадная</td>
+</tr>
+<tr>
+<td>Вклад категорий в общий результат</td>
+<td>Кольцевая</td>
+</tr>
+<tr>
+<td>Меняется вместе со срезами сводной</td>
+<td>Сводная диаграмма</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Миллионы и проценты вместе: вспомогательная ось.</li>
+<li>Точные значения над столбцами: подписи данных. Доли на круговой: проценты.</li>
+<li>Тенденция и прогноз вперёд: линия тренда.</li>
+<li>Ширина промежутков: интервал между столбцами. Направление осей: формат осей.</li>
+<li>Вставка: вкладка «Вставка». Сменить вид: «Изменить тип диаграммы». Перед форматированием сначала выбрать элемент.</li>
+<li>Обычная диаграмма обновляется сразу. Чтобы подхватывала новые строки, источник должен быть таблицей Excel.</li>
+<li>Водопадную (каскадную) нельзя сделать сводной.</li>
+</ul></div></details>
+    <details><summary>12. Сводные таблицы</summary><div class="th-b"><ul>
+<li>Создать: Вставка → Сводная таблица. Области: Страницы (Фильтры), Строки, Столбцы, Значения.</li>
+<li>Список регионов и число штатов: Region в Rows, States в Values.</li>
+<li>Сама не обновляется: Анализ → Обновить.</li>
+<li>Переключение одним кликом: срез. Один срез может управлять несколькими сводными.</li>
+<li>Срез: текст и числа. Временная шкала: нужно поле с датами.</li>
+<li>Фильтр работает и с числами, и с текстом. «Только для строковых данных» неверно.</li>
+<li>Нет в полях значений: МЕДИАНА, МОДА.</li>
+<li>Убрать итоги по каждому менеджеру: Конструктор → Промежуточные итоги → Не показывать. «Общие итоги» это последняя строка и столбец.</li>
+<li>Вычисляемое поле: добавляется через «Формулы». Ссылки на ячейки в нём нельзя.</li>
+<li>Сводная диаграмма строится на основе сводной таблицы.</li>
+</ul>
+<p><strong>Вопрос «что НЕЛЬЗЯ / НЕВОЗМОЖНО»</strong>: ищи вариант про изменение исходных данных. Он верен для среза, фильтра, конструктора, «Полей, элементов и наборов». Если его нет, ищи явно лишнее: формат ячеек, вкладка «Формулы», интегрирование.</p></div></details>
+    <details><summary>13. Power Query</summary><div class="th-b"><ul>
+<li>Зачем: импорт, преобразование, автоматизация обработки данных. Главный инструмент подготовки данных.</li>
+<li>Открыть: Данные → Получить данные. Выгрузить: «Закрыть и загрузить». Язык: M.</li>
+<li>Навигатор появляется при подключении к источнику.</li>
+<li>«Объединить запросы» (Merge): соединить таблицы по ключу.</li>
+<li>«Удалить другие столбцы»: останутся только выделенные.</li>
+<li>«Удалить дубликаты» из меню таблицы: по всем колонкам.</li>
+<li>«Изменить тип»: меняет тип данных столбца. Сделал число, в Excel придёт число.</li>
+<li>Свой столбец: «Добавить столбец» → настраиваемый (пользовательский).</li>
+<li>Шаги видны в редакторе запросов. Шестерёнка: изменить параметры шага.</li>
+<li>Источник изменился: нужно обновить запрос.</li>
+</ul></div></details>
+    <details><summary>14. Прогноз</summary><div class="th-b"><div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ПРЕДСКАЗ(х; известные_у; известные_х)</code></td>
+<td>одно значение, линейная регрессия</td>
+</tr>
+<tr>
+<td>ТЕНДЕНЦИЯ (известные_y, известные_x, новые_x, константа)</td>
+<td>прогноз по линейной регрессии</td>
+</tr>
+<tr>
+<td>РОСТ</td>
+<td>экспоненциальный прогноз, константа необязательна</td>
+</tr>
+<tr>
+<td>НАКЛОН и ОТРЕЗОК</td>
+<td>a и b в y = ax + b</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Лист прогноза</strong></p>
+<ul>
+<li>Метод: экспоненциальное сглаживание. Доверительный интервал: 95%.</li>
+<li>На входе: исторические данные и временной ряд. На выходе: диаграмма и таблица.</li>
+<li>Начальная точка: последняя дата в данных. График по умолчанию: линейный.</li>
+<li>Визуальный способ прогноза на диаграмме: линия тренда.</li>
+</ul></div></details>
+    <details><summary>15. Регрессия</summary><div class="th-b"><ul>
+<li>Показывает, как одна зависимая переменная (Y) зависит от одной или нескольких независимых (X).</li>
+<li>Обязательно указать Y и X. Диапазоны через двоеточие.</li>
+<li>Флажок «Метки»: в выделении есть заголовки столбцов.</li>
+<li>Вывод помогает анализировать и прогнозировать.</li>
+</ul></div></details>
+    <details><summary>16. Анализ данных</summary><div class="th-b"><ul>
+<li>Диагностический: «Почему это произошло?» Предписывающий: «Что делать?»</li>
+<li>Для полноты: описательный «Что произошло?», предиктивный «Что будет?»</li>
+<li>Пропуски, дубликаты, ошибки форматов ищут на этапе аудита и подготовки данных.</li>
+<li>Информация: упорядоченные данные, из которых можно сделать вывод.</li>
+<li>Рейтинг A/B/C: качественные порядковые данные.</li>
+<li>Деловая графика: визуализация данных для анализа и презентации.</li>
+</ul></div></details>
+    <details><summary>17. Спорные вопросы: что выбирать</summary><div class="th-b"><p>Формулировки теста здесь неоднозначны. Ответы ниже наиболее вероятные, сверь с лекцией.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Лист прогноза: как называется интервал</td>
+<td>Интервал прогноза</td>
+</tr>
+<tr>
+<td>Лист прогноза: как называется график</td>
+<td>График прогноза</td>
+</tr>
+<tr>
+<td>Быстрый прогноз по одному ряду</td>
+<td>Однокликовый прогноз</td>
+</tr>
+<tr>
+<td>Что уточняет точность прогноза</td>
+<td>Интервал времени</td>
+</tr>
+<tr>
+<td>График или гистограмма в прогнозе</td>
+<td>Тип прогноза</td>
+</tr>
+<tr>
+<td>Типы трендов листа прогноза</td>
+<td>Линейные и экспоненциальные</td>
+</tr>
+<tr>
+<td>Вкладка для замены ошибок в Power Query</td>
+<td>Преобразование</td>
+</tr>
+<tr>
+<td>СУММ и СРЗНАЧ в вычисляемом поле</td>
+<td>Неприменимы</td>
+</tr>
+<tr>
+<td>Сравнение величин во времени (столбчатая или линейчатая)</td>
+<td>Столбчатая</td>
+</tr>
+<tr>
+<td>ВПР с TRUE, значения нет в таблице</td>
+<td><code>#Н/Д</code></td>
+</tr>
+<tr>
+<td>Невозможно с процентами в сводной</td>
+<td>Прямое преобразование в проценты без функций</td>
+</tr>
+<tr>
+<td>Размер области построения</td>
+<td>Корректировка отображения данных</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ответа нет в банке</strong></p>
+<ul>
+<li>Вес критерия «Анализ» в оценке кейсов: смотри силлабус.</li>
+<li>Расширение отдельно сохранённого запроса Power Query: уточни у преподавателя. В самом Excel запрос хранится внутри <code>.xlsx</code>.</li>
+</ul></div></details>
   </section>
 
   <section class="card" id="top" hidden>
@@ -947,16 +1466,17 @@ function flushTime(){if(!API||!tmDirty)return;tmDirty=0;
 document.addEventListener("visibilitychange",function(){if(document.hidden)flushTime()});
 window.addEventListener("pagehide",flushTime);
 function renderSubjects(){
-  $("subj").innerHTML='<button type="button" class="tk" id="s-excel" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📊 Excel — Анализ данных</b><small>Стресс-тест · Банк к сессии</small></button>'+
+  $("subj").innerHTML='<button type="button" class="tk" id="s-excel" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📊 Excel — Анализ данных</b><small>Теория · Стресс-тест · Банк к сессии</small></button>'+
    '<div class="tk" style="align-items:flex-start;text-align:left;padding:14px;cursor:default;opacity:.6"><b style="font-size:17px">Другие предметы</b><small>Скоро</small></div>';
   $("s-excel").onclick=renderChooser}
 function renderChooser(){
   var n=store.runs.length,best=store.ex&&store.ex.best?store.ex.best+"%":"—";
   function card(m,ic,title,cnt,desc){var cur=m===MODE;return '<button type="button" class="tk" data-m="'+m+'" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">'+ic+' '+title+'</b><small>'+cnt+' вопросов · '+desc+(cur?' · заходов: '+n+' · лучший экзамен: '+best:'')+'</small></button>'}
   $("subj").innerHTML='<button type="button" class="btn ghost" id="s-back" style="justify-self:start">← Предметы</button>'+
+    '<button type="button" class="tk" id="s-theory" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📖 Теория</b><small>шпаргалка: 17 тем, формулы, инструменты, спорные вопросы</small></button>'+
     card("stress","📝","Стресс-тест",STRESS_N,"обычный банк по Excel")+
     card("session","🎓","Банк к сессии",SESS_N,"вопросы стресс-теста 06.12: билеты по 30 и экзамен как в Delicatest");
-  $("s-back").onclick=renderSubjects;
+  $("s-back").onclick=renderSubjects;$("s-theory").onclick=function(){show("theory")};
   [].forEach.call($("subj").querySelectorAll("[data-m]"),function(b){b.onclick=function(){goMode(b.dataset.m)}});
   show("subjects")}
 function goMode(m){if(m===MODE){renderStart();show("start");return}
@@ -1044,7 +1564,7 @@ function timeUp(){
   run.timeout=true;finish();
 }
 
-function show(id){["subjects","start","quiz","result","top"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function show(id){["subjects","start","quiz","result","top","theory"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
 
 function renderStart(){renderTime();renderProg();renderResume();
   $("b-all").textContent="Весь банк ("+Q.length+")";
@@ -1190,6 +1710,7 @@ $("r-err").onclick=function(){var e=errIds();if(e.length)start(shuffle(e));else{
 $("r-home").onclick=function(){stopTimer();run=null;renderStart();show("start")};
 document.addEventListener("visibilitychange",function(){if(document.hidden&&run&&!run.done&&$("quiz").hidden===false)saveCur(true)});
 $("b-reset").onclick=function(){store={wrong:{},runs:[],tk:{},acc:{},ex:{n:0,best:0},time:store.time};save();renderStart()};
+$("th-back").onclick=renderChooser;
 $("b-subj").onclick=function(){stopTimer();renderChooser()};
 applyMode();if(new URLSearchParams(location.search).get("open")){renderStart();show("start")}else{renderSubjects();show("subjects")}pull();
 </script>
