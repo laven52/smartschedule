@@ -98,6 +98,8 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
 #ak textarea{width:100%;min-height:96px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:15px/1.4 var(--font-body);background:var(--card);color:inherit;resize:vertical}
 #ak textarea:focus{outline:none;border-color:var(--accent)}
 .ak-model{margin-top:10px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:15px}.ak-model ul,.ak-model ol{padding-left:20px;margin:0 0 8px}.ak-model p{margin:0 0 8px}
+.ec-svg{display:block;width:100%;max-width:440px;margin:6px auto 10px;color:#14231b;background:#fff;border-radius:10px;border:1px solid var(--line)}.ec-svg text{font:13px var(--font-body,sans-serif);fill:currentColor}.ec-svg .ec-ax{font-weight:700;font-size:14px}
+.ec-h{font:700 18px var(--font-body);margin:18px 0 6px}.ec-defs p{margin:0 0 8px;line-height:1.45}.ec-file{font-size:14px;padding:7px 12px}
 .ak-timer{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0;font:700 16px var(--font-body)}
 </style>
 
@@ -662,6 +664,14 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
     <p class="note" style="margin:4px 0 12px">Конспект по 6 темам, шпаргалка, билеты по 18 вопросам групп, пробный вариант и его разбор. Составлено по лекциям, это не официальный ключ.</p>
     <div class="ak-tabs" id="ak-tabs"></div>
     <div id="ak-body"></div>
+  </section>
+
+  <section class="card" id="ec" hidden>
+    <div class="btnrow" style="margin:0 0 12px"><button class="btn ghost" id="ec-back" type="button">← Предметы</button></div>
+    <h2>Микро- и макроэкономика</h2>
+    <p class="note" style="margin:4px 0 12px">Конспекты лекций с определениями и графиками, файлы лекций и стресс-тесты. Составлено по лекциям курса, это не официальный ключ: если в лекции иначе, верьте лекции.</p>
+    <div class="ak-tabs" id="ec-tabs"></div>
+    <div id="ec-body"></div>
   </section>
 
   <section class="card" id="top" hidden>
@@ -1489,8 +1499,9 @@ window.addEventListener("pagehide",flushTime);
 function renderSubjects(){
   $("subj").innerHTML='<button type="button" class="tk" id="s-excel" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📊 Excel — Анализ данных</b><small>Теория · Стресс-тест · Банк к сессии</small></button>'+
    '<button type="button" class="tk" id="s-ak" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">🧠 Инклюзивная архитектура знаний</b><small>Конспект · Шпаргалка · Билеты · Ответы · Пробный вариант · Разбор</small></button>'+
+   '<button type="button" class="tk" id="s-ec" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">📈 Микро- и макроэкономика</b><small>Конспекты · Графики · Файлы лекций · Стресс-тест · Определения</small></button>'+
    '<div class="tk" style="align-items:flex-start;text-align:left;padding:14px;cursor:default;opacity:.6"><b style="font-size:17px">Другие предметы</b><small>Скоро</small></div>';
-  $("s-excel").onclick=renderChooser;$("s-ak").onclick=function(){akOpen("kon")}}
+  $("s-excel").onclick=renderChooser;$("s-ak").onclick=function(){akOpen("kon")};$("s-ec").onclick=function(){if(window.ecOpen)ecOpen("lec")}}
 function renderChooser(){
   var n=store.runs.length,best=store.ex&&store.ex.best?store.ex.best+"%":"—";
   function card(m,ic,title,cnt,desc){var cur=m===MODE;return '<button type="button" class="tk" data-m="'+m+'" style="align-items:flex-start;text-align:left;padding:14px"><b style="font-size:17px">'+ic+' '+title+'</b><small>'+cnt+' вопросов · '+desc+(cur?' · заходов: '+n+' · лучший экзамен: '+best:'')+'</small></button>'}
@@ -1586,7 +1597,7 @@ function timeUp(){
   run.timeout=true;finish();
 }
 
-function show(id){["subjects","start","quiz","result","top","theory","ak"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function show(id){["subjects","start","quiz","result","top","theory","ak","ec"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
 
 function renderStart(){renderTime();renderProg();renderResume();
   $("b-all").textContent="Весь банк ("+Q.length+")";
@@ -1817,8 +1828,11 @@ function akProb(){var P=akSt.prob,done=!!P._done;
   if($("ak-tmr"))akTimer=setInterval(function(){if(!$("ak-tmr")||$("ak").hidden){clearInterval(akTimer);akTimer=null;return}$("ak-tmr").textContent=tm()},1000);
   show("ak")}
 $("ak-back").onclick=function(){if(akTimer){clearInterval(akTimer);akTimer=null}if(akSub0!==null){$("sub").textContent=akSub0;akSub0=null}renderSubjects();show("subjects")};
+$("ec-back").onclick=function(){if(window.ecBack)ecBack();renderSubjects();show("subjects")};
 $("th-back").onclick=renderChooser;
 $("b-subj").onclick=function(){stopTimer();renderChooser()};
 applyMode();if(new URLSearchParams(location.search).get("open")){renderStart();show("start")}else{renderSubjects();show("subjects")}pull();
 </script>
+<script src="econ_data.js?v=1"></script>
+<script src="econ.js?v=1"></script>
 </body></html>
