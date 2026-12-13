@@ -99,6 +99,7 @@ table.xl .rn{background:var(--accent-soft);color:var(--muted);text-align:center;
 #ak textarea:focus{outline:none;border-color:var(--accent)}
 .ak-model{margin-top:10px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:15px}.ak-model ul,.ak-model ol{padding-left:20px;margin:0 0 8px}.ak-model p{margin:0 0 8px}
 .ec-svg{display:block;width:100%;max-width:440px;margin:6px auto 10px;color:#14231b;background:#fff;border-radius:10px;border:1px solid var(--line)}.ec-svg text{font:13px var(--font-body,sans-serif);fill:currentColor}.ec-svg .ec-ax{font-weight:700;font-size:14px}
+.opt.sel{border-color:#2F5FC4;background:#E8EEFB;color:#14231b}
 .ec-h{font:700 18px var(--font-body);margin:18px 0 6px}.ec-defs p{margin:0 0 8px;line-height:1.45}.ec-file{font-size:14px;padding:7px 12px}
 .ak-timer{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0;font:700 16px var(--font-body)}
 </style>
@@ -1833,6 +1834,8 @@ $("th-back").onclick=renderChooser;
 $("b-subj").onclick=function(){stopTimer();renderChooser()};
 applyMode();if(new URLSearchParams(location.search).get("open")){renderStart();show("start")}else{renderSubjects();show("subjects")}pull();
 </script>
-<script src="econ_data.js?v=1"></script>
-<script src="econ.js?v=1"></script>
+<script src="econ_data.js?v=2"></script>
+<script src="econ_exam_data.js?v=1"></script>
+<script src="econ_exam.js?v=1"></script>
+<script src="econ.js?v=2"></script>
 </body></html>

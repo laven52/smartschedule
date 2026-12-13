@@ -62,7 +62,7 @@ function graph(G){
 /* ---------- экраны ---------- */
 var ecTab="lec",ecSub0=null,run=null;
 function header(){if(ecSub0===null)ecSub0=$("sub").textContent;$("sub").textContent="Подготовка к экзамену по микро- и макроэкономике."}
-function tabs(){var T=[["lec","📚 Лекции"],["test","🧪 Стресс-тест"],["tk","🎫 Билеты"],["defs","🃏 Определения"],["grs","📊 Все графики"]];
+function tabs(){var T=[["lec","📚 Лекции"],["fmt","📝 Формат экзамена"],["test","🧪 Стресс-тест"],["tk","🎫 Билеты"],["defs","🃏 Определения"],["grs","📊 Все графики"]];
   $("ec-tabs").innerHTML=T.map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(x[0]===ecTab?' class="on"':'')+'>'+x[1]+'</button>'}).join("");
   [].forEach.call($("ec-tabs").querySelectorAll("button"),function(b){b.onclick=function(){ecOpen(b.dataset.t)}})}
 function lname(l){return (l.w||("Лекция "+l.n))+". "+l.t}
@@ -79,6 +79,7 @@ function ecOpen(tab){ecTab=tab||ecTab;run=null;header();tabs();pull();var h="";
   else if(ecTab==="tk"){h='<p class="note" style="margin:0 0 10px">Письменный формат экзамена: по 4 вопроса на тему. Сначала ответьте сами (вслух или на листке), потом откройте пример ответа. Важно: точное определение, график или формула, все факторы.</p>'+
       EC.filter(function(l){return l.tk&&l.tk.length}).map(function(l,i){return '<details'+(i===0?' open':'')+'><summary>Билет '+(i+1)+'. '+esc(lname(l))+'</summary><div class="th-b">'+
         l.tk.map(function(t,j){return '<div class="ak-card"><div class="ak-q">'+(j+1)+'. '+esc(t[0])+'</div><details><summary>Показать пример ответа</summary><div class="ak-ans">'+t[1].split("\n").map(function(p){return '<p style="margin:0 0 8px">'+esc(p)+'</p>'}).join("")+'</div></details></div>'}).join("")+'</div></details>'}).join("")}
+  else if(ecTab==="fmt"){if(window.exOpen){exOpen($("ec-body"));show("ec");return}h='<p class="note">Загружается…</p>'}
   else if(ecTab==="defs"){cards();return}
   else{h='<p class="note" style="margin:0 0 10px">Все графики курса в одном месте. Нажмите, чтобы раскрыть объяснение.</p>';
     EC.forEach(function(l){(l.gr||[]).forEach(function(g){h+='<details><summary>'+esc(g.t)+' <small style="opacity:.6">· '+esc(l.w||"")+'</small></summary><div class="th-b">'+grBlock(g)+'</div></details>'})})}
@@ -167,5 +168,6 @@ function cardStep(){var r=cardRun;
   $("ec-no").onclick=function(){c.again=1;r.list.push(c);r.i++;cardStep()};window.scrollTo(0,0)}
 
 window.ecOpen=ecOpen;
+window.ecSaveExtra=function(k,v){ecSt[k]=v;save()};
 window.ecBack=function(){if(ecSub0!==null){$("sub").textContent=ecSub0;ecSub0=null}cardRun=null;run=null};
 })();
